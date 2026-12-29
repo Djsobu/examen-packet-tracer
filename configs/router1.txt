@@ -1,0 +1,49 @@
+! Router1 (Cisco 2911) - configuration de l'examen pratique
+! Les mots de passe sont remplacés par des marqueurs : utilisez vos propres valeurs (12 caractères minimum).
+
+enable
+configure terminal
+hostname Router1
+
+! --- Politique de mots de passe ---
+security passwords min-length 12
+
+! --- Interfaces ---
+interface gigabitEthernet 0/0
+ description Lien vers Switch0 (VLAN 10 - Administration)
+ ip address 192.168.1.1 255.255.255.0
+ no shutdown
+exit
+interface gigabitEthernet 0/1
+ description Lien vers Switch1 (VLAN 20 - Finance)
+ ip address 192.168.2.1 255.255.255.0
+ no shutdown
+exit
+
+! --- Accès au routeur ---
+enable secret <MOT_DE_PASSE_ENABLE>
+line console 0
+ password <MOT_DE_PASSE_CONSOLE>
+ login
+exit
+line vty 0 4
+ password <MOT_DE_PASSE_VTY>
+ login
+exit
+service password-encryption
+username admin privilege 15 secret <MOT_DE_PASSE_ADMIN>
+
+! --- ACL : blocage du trafic entre VLAN 10 et VLAN 20 ---
+ip access-list extended BLOCK_VLAN10_VLAN20
+ deny ip 192.168.1.0 0.0.0.255 192.168.2.0 0.0.0.255
+ deny ip 192.168.2.0 0.0.0.255 192.168.1.0 0.0.0.255
+ permit ip any any
+exit
+interface gigabitEthernet 0/0
+ ip access-group BLOCK_VLAN10_VLAN20 in
+exit
+interface gigabitEthernet 0/1
+ ip access-group BLOCK_VLAN10_VLAN20 in
+end
+
+copy running-config startup-config

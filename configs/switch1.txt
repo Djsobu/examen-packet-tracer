@@ -1,0 +1,12 @@
+! Switch1 (Cisco 2960-24TT) - VLAN 20 Finance
+enable
+configure terminal
+hostname Switch1
+vlan 20
+ name Finance
+exit
+interface range fastEthernet 0/1 - 3
+ switchport mode access
+ switchport access vlan 20
+end
+copy running-config startup-config

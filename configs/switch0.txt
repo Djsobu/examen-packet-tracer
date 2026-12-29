@@ -1,0 +1,12 @@
+! Switch0 (Cisco 2960-24TT) - VLAN 10 Administration
+enable
+configure terminal
+hostname Switch0
+vlan 10
+ name Administration
+exit
+interface range fastEthernet 0/1 - 3
+ switchport mode access
+ switchport access vlan 10
+end
+copy running-config startup-config
